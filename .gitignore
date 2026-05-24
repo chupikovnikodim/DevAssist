@@ -53,3 +53,6 @@ coverage/
 *.coverage
 *.coveragexml
 TestResults/
+
+# MCP tool cache
+.playwright-mcp/

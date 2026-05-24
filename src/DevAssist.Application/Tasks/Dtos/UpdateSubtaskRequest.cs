@@ -6,5 +6,5 @@ namespace DevAssist.Application.Tasks.Dtos;
 public sealed class UpdateSubtaskRequest
 {
     [Required]
-    public SubtaskStatus Status { get; set; }
+    public SubtaskStatus? Status { get; set; }
 }

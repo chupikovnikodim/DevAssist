@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DevAssist.Api/DevAssist.Api.csproj" />
+    <Project Path="src/DevAssist.Application/DevAssist.Application.csproj" />
+    <Project Path="src/DevAssist.Domain/DevAssist.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DevAssist.Application.Tests/DevAssist.Application.Tests.csproj" />
+    <Project Path="tests/DevAssist.Domain.Tests/DevAssist.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

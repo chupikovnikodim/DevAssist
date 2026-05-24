@@ -12,12 +12,12 @@ public sealed class EfTaskRepository : ITaskRepository
     public Task<DevTask?> GetByIdAsync(Guid id, CancellationToken ct) =>
         _db.Tasks
            .Include(t => t.Subtasks)
-           .AsSplitQuery()
            .FirstOrDefaultAsync(t => t.Id == id, ct);
 
     public async Task<IReadOnlyList<DevTask>> ListAsync(CancellationToken ct) =>
         await _db.Tasks
                  .Include(t => t.Subtasks)
+                 .AsSplitQuery()
                  .OrderByDescending(t => t.CreatedAt)
                  .ToListAsync(ct);
 

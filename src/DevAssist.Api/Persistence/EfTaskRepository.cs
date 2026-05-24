@@ -29,9 +29,14 @@ public sealed class EfTaskRepository : ITaskRepository
 
     public async Task UpdateAsync(DevTask task, CancellationToken ct)
     {
-        // No explicit Update(task) call: the entity was loaded by GetByIdAsync within the same
-        // scoped DbContext, so EF Core's change tracker has already observed mutations.
-        // Calling Update would mark every property Modified and may conflict with tracked state.
+        // EF Core tracks the DevTask entity via the change tracker (loaded in same DbContext scope).
+        // New Subtask entities added to the _subtasks backing field after the initial load are not
+        // automatically tracked with PropertyAccessMode.Field — explicitly mark them as Added.
+        foreach (var subtask in task.Subtasks)
+        {
+            if (_db.Entry(subtask).State == EntityState.Detached)
+                _db.Entry(subtask).State = EntityState.Added;
+        }
         await _db.SaveChangesAsync(ct);
     }
 

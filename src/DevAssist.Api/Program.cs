@@ -21,6 +21,7 @@ builder.Services.AddDbContext<DevAssistDbContext>(options =>
 
 builder.Services.AddScoped<ITaskRepository, EfTaskRepository>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<TaskDecompositionService>();
 builder.Services.AddSingleton<IClock, SystemClock>();
 
 builder.Services.AddCors(options =>

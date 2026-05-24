@@ -10,8 +10,13 @@ namespace DevAssist.Api.Controllers;
 public sealed class TasksController : ControllerBase
 {
     private readonly TaskService _tasks;
+    private readonly TaskDecompositionService _decomposition;
 
-    public TasksController(TaskService tasks) => _tasks = tasks;
+    public TasksController(TaskService tasks, TaskDecompositionService decomposition)
+    {
+        _tasks = tasks;
+        _decomposition = decomposition;
+    }
 
     // 1. POST /api/tasks
     [HttpPost]
@@ -99,6 +104,44 @@ public sealed class TasksController : ControllerBase
         catch (NotFoundException ex)
         {
             return Problem(statusCode: StatusCodes.Status404NotFound, title: ex.Message);
+        }
+    }
+
+    // 6. POST /api/tasks/{id}/decompose
+    [HttpPost("{id:guid}/decompose")]
+    [ProducesResponseType(typeof(TaskResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Decompose(Guid id, CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await _decomposition.DecomposeAsync(id, ct));
+        }
+        catch (NotFoundException ex)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            return Problem(statusCode: StatusCodes.Status429TooManyRequests,
+                title: "AI service rate limit exceeded. Try again shortly.");
+        }
+        catch (HttpRequestException)
+        {
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "AI service is unavailable. Try again later.");
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return Problem(statusCode: StatusCodes.Status500InternalServerError,
+                title: "AI service returned an unexpected response.");
         }
     }
 

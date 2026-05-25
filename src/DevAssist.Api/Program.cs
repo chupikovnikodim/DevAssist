@@ -30,7 +30,7 @@ builder.Services.AddCors(options =>
         .AllowAnyHeader()
         .AllowAnyMethod()));
 
-builder.Services.Configure<ClaudeOptions>(builder.Configuration.GetSection(ClaudeOptions.SectionName));
+builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
 
 var useStub = Environment.GetEnvironmentVariable("DEVASSIST_TEST_MODE") == "true";
 if (useStub)
@@ -39,9 +39,20 @@ if (useStub)
 }
 else
 {
-    builder.Services.AddHttpClient<IAiAssistant, ClaudeAiAssistant>((sp, client) =>
+    // Fail fast at startup if the API key is missing — otherwise the error only surfaces
+    // when the user clicks "Decompose" and gets a cryptic 503.
+    var geminiSection = builder.Configuration.GetSection(GeminiOptions.SectionName).Get<GeminiOptions>() ?? new GeminiOptions();
+    if (string.IsNullOrWhiteSpace(geminiSection.ApiKey))
     {
-        var opts = sp.GetRequiredService<IOptions<ClaudeOptions>>().Value;
+        throw new InvalidOperationException(
+            "Gemini API key is missing. Set it via: " +
+            "dotnet user-secrets set \"Gemini:ApiKey\" \"<your-key>\" --project src/DevAssist.Api " +
+            "(or set DEVASSIST_TEST_MODE=true to use the stub).");
+    }
+
+    builder.Services.AddHttpClient<IAiAssistant, GeminiAiAssistant>((sp, client) =>
+    {
+        var opts = sp.GetRequiredService<IOptions<GeminiOptions>>().Value;
         client.BaseAddress = new Uri(opts.ApiBaseUrl);
         client.Timeout = TimeSpan.FromSeconds(60);
     });

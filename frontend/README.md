@@ -14,14 +14,22 @@ React + TypeScript + Tailwind SPA that consumes the DevAssist ASP.NET Core API.
 
 ## Run locally
 
+### Quickest path — one-click launcher
+
+From the **repo root**, double-click `start.cmd` (or run it from any shell).
+It starts backend + frontend in separate windows, waits for both to be
+reachable, then opens the browser at <http://localhost:5173/>.
+
+### Manual path (if you prefer two terminals)
+
 The frontend expects the backend on `http://localhost:5288`.
 
-### Terminal 1 — backend (stub mode, no Gemini key required)
+#### Terminal 1 — backend (stub mode, no Gemini key required)
 
-From the **repo root**, just run:
+From the **repo root**, run:
 
 ```
-..\start-backend.cmd
+.\start-backend.cmd
 ```
 
 (Works from PowerShell, cmd, or by double-clicking the file in Explorer. The
@@ -35,7 +43,7 @@ dotnet user-secrets set "Gemini:ApiKey" "<your-key>" --project ../src/DevAssist.
 dotnet run --project ../src/DevAssist.Api --launch-profile http
 ```
 
-### Terminal 2 — frontend
+#### Terminal 2 — frontend
 
 ```powershell
 npm install

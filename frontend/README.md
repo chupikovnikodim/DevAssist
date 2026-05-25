@@ -18,12 +18,17 @@ The frontend expects the backend on `http://localhost:5288`.
 
 ### Terminal 1 — backend (stub mode, no Gemini key required)
 
-```powershell
-$env:DEVASSIST_TEST_MODE = "true"
-dotnet run --project ../src/DevAssist.Api --launch-profile http
+From the **repo root**, just run:
+
+```
+..\start-backend.cmd
 ```
 
-Or with the real Gemini API (set the key once via .NET user-secrets):
+(Works from PowerShell, cmd, or by double-clicking the file in Explorer. The
+script sets `DEVASSIST_TEST_MODE=true` and starts the API on port 5288.)
+
+To use the REAL Gemini API instead of the stub, set the key once and run
+`dotnet` manually:
 
 ```powershell
 dotnet user-secrets set "Gemini:ApiKey" "<your-key>" --project ../src/DevAssist.Api

@@ -1,73 +1,67 @@
-# React + TypeScript + Vite
+# DevAssist Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Tailwind SPA that consumes the DevAssist ASP.NET Core API.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Vite 7
+- React 18
+- TypeScript 5
+- React Router v6
+- TanStack Query v5
+- Tailwind CSS v3
+- Playwright (e2e only)
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The frontend expects the backend on `http://localhost:5288`.
 
-## Expanding the ESLint configuration
+### Terminal 1 — backend (stub mode, no Gemini key required)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+$env:DEVASSIST_TEST_MODE = "true"
+dotnet run --project ../src/DevAssist.Api --launch-profile http
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Or with the real Gemini API (set the key once via .NET user-secrets):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+dotnet user-secrets set "Gemini:ApiKey" "<your-key>" --project ../src/DevAssist.Api
+dotnet run --project ../src/DevAssist.Api --launch-profile http
 ```
+
+### Terminal 2 — frontend
+
+```powershell
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev server with HMR |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Preview the production build |
+| `npx playwright test` | Run the happy-path e2e (requires backend running in stub mode) |
+
+## Layout
+
+```
+src/
+  api/          fetch wrapper, query keys, TanStack Query hooks
+  components/   shared visual primitives + feature components
+  icons/        inline SVG icons (Sparkle, Spinner, Check, ChevronLeft)
+  pages/        TaskListPage, TaskDetailPage
+  types/        TypeScript mirrors of backend DTOs
+e2e/            Playwright happy-path test
+```
+
+## Design references
+
+- `../docs/superpowers/specs/2026-05-25-devassist-frontend-design-v1.md` — visual design (colors, components, layouts)
+- `../docs/superpowers/specs/2026-05-25-devassist-frontend-architecture-v1.md` — architecture (project structure, data flow, state machines)
+- `../docs/superpowers/plans/2026-05-25-devassist-frontend.md` — step-by-step implementation plan this code was built from

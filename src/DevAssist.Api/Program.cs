@@ -36,7 +36,13 @@ builder.Services.AddCors(options =>
 
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
 
-var useStub = Environment.GetEnvironmentVariable("DEVASSIST_TEST_MODE") == "true";
+// Lenient parse: tolerate whitespace and case ("true", "TRUE", " true ", etc.)
+// so launcher scripts that set the env var via chained shell commands don't
+// accidentally include trailing spaces and trip the fail-fast.
+var useStub = string.Equals(
+    Environment.GetEnvironmentVariable("DEVASSIST_TEST_MODE")?.Trim(),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
 if (useStub)
 {
     builder.Services.AddSingleton<IAiAssistant, StubAiAssistant>();

@@ -28,7 +28,7 @@ REM ---- Backend: skip launch if already responding ----
 curl -sf -o nul http://localhost:5288/swagger/v1/swagger.json >nul 2>&1
 if errorlevel 1 (
   echo Backend not detected -- starting in stub mode...
-  start "DevAssist Backend" cmd /k "cd /d ""%REPO_ROOT%"" && set DEVASSIST_TEST_MODE=true && dotnet run --project src/DevAssist.Api --launch-profile http"
+  start "DevAssist Backend" cmd /k call "%REPO_ROOT%\start-backend.cmd"
 ) else (
   echo Backend already running on http://localhost:5288 -- adopting it.
 )
@@ -37,7 +37,7 @@ REM ---- Frontend: skip launch if already responding ----
 curl -sf -o nul http://localhost:5173/ >nul 2>&1
 if errorlevel 1 (
   echo Frontend not detected -- starting Vite (will npm install if needed)...
-  start "DevAssist Frontend" cmd /k "cd /d ""%REPO_ROOT%\frontend"" && if not exist node_modules npm install && npm run dev"
+  start "DevAssist Frontend" cmd /k call "%REPO_ROOT%\start-frontend.cmd"
 ) else (
   echo Frontend already running on http://localhost:5173 -- adopting it.
 )

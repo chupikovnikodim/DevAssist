@@ -3,8 +3,12 @@ import type { ProblemDetails } from '../types/api';
 const BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5288';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, public readonly problem: ProblemDetails) {
+  readonly status: number;
+  readonly problem: ProblemDetails;
+  constructor(status: number, problem: ProblemDetails) {
     super(problem.title ?? `HTTP ${status}`);
+    this.status = status;
+    this.problem = problem;
   }
 }
 
